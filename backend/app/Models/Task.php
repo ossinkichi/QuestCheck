@@ -2,17 +2,18 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Symfony\Component\VarDumper\Caster\Caster;
 
-class Quest extends Model
+class Task extends Model
 {
     /** @use HasFactory<\Database\Factories\QuestFactory> */
-    use HasFactory;
+    use HasFactory, HasUuids;
 
     protected $fillable = [
-        'id',
+        "id",
         'user_id',
         'title',
         'description',

@@ -11,16 +11,14 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('quests', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+        Schema::create('tasks', function (Blueprint $table) {
+            $table->uuid()->primary();
+            $table->foreignUuid('creator')->constrained('users', 'id')->onDelete('cascade');
             $table->string('title')->required();
             $table->text('description')->nullable();
-            $table->text("limit_hours")->nullable();
-            $table->text("limit_date")->nullable();
-            $table->timestamp('completed_at')->nullable();
-            $table->timestamp('failed_at')->nullable();
-            $table->text('status')->default('pending');
+            // $table->foreignUuid('group')->constrained('groups', 'id')->onDelete('cascade')->nullable();
+            $table->boolean('repeat')->default(false);
+            $table->string('period')->nullable();
             $table->timestamps();
         });
     }
@@ -30,6 +28,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('quests');
+        Schema::dropIfExists('tasks');
     }
 };

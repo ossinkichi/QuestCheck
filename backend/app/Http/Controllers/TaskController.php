@@ -2,26 +2,26 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Quest;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\QuestResource;
+use App\Models\Task;
 use Illuminate\Support\Facades\Validator;
 
-class QuestController extends Controller
+class taskController extends Controller
 {
 
     public function index(int $id): JsonResponse
     {
-        $quests = Quest::where('user_id', $id)->get();
+        $task = Task::where('user_id', $id)->get();
 
-        return $quests->whenEmpty(function () {
+        return $task->whenEmpty(function () {
             return \response()->json(['message' => 'Nenhuma tarefa encontrada!'], 404);
-        }, function ($quests) {
+        }, function ($task) {
             return \response()->json([
                 'message' => 'Tarefas encontradas!',
-                'data' => \array_map(fn($quest) => new QuestResource($quest), $quests->all())
+                'data' => \array_map(fn($task) => new QuestResource($task), $task->all())
             ], 200);
         });
     }
@@ -29,26 +29,24 @@ class QuestController extends Controller
     public function create(Request $req): JsonResponse
     {
         $form = Validator::make($req->all(), [
-            'user' => 'integer|required|exists:users,id',
+            'creator' => 'required|exists:users,id',
             'title' => 'string|required|min:5',
             'description' => 'string|optional',
-            'limit_hours' => 'string|optional',
-            'limit_date' => 'string|optional'
+            'repeat' => 'boolean|optional',
+            'period' => 'string|optional'
         ]);
 
         if ($form->fails()) {
             return \response()->json($form->errors(), 422);
         }
 
-        $quest = Quest::create([
-            'user_id' => $req->user,
+        $task = Task::create([
+            'creator' => $req->user,
             'title' => $req->title,
             'description' => $req->description,
-            'limit_hours' => $req->limit_hours,
-            'limit_date' => $req->limit_date,
         ]);
 
-        if (!$quest) {
+        if (!$task) {
             return \response()->json(['message' => 'Não foi possivel criar a tarefa'], 422);
         }
 
@@ -67,7 +65,7 @@ class QuestController extends Controller
             return \response()->json($form->errors(), 422);
         }
 
-        $payload = Quest::where('user_id', $req->user)->where('id', $req->quest)->update([
+        $payload = Task::where('user_id', $req->user)->where('id', $req->quest)->update([
             'description' => $req->description,
         ]);
 
@@ -77,16 +75,16 @@ class QuestController extends Controller
         return \response()->json([], 201);
     }
 
-    public function show(int $user, int $quest): JsonResponse
+    public function show(int $user, int $task): JsonResponse
     {
-        $payload = Quest::where('user_id', $user)->findOrFail($quest);
+        $payload = Task::where('user_id', $user)->findOrFail($task);
 
         return \response()->json(['message' => 'Tarefa encontrada!', 'data' => new QuestResource($payload)], 200);
     }
 
-    public function check(int $user, int $quest): JsonResponse
+    public function check(int $user, int $task): JsonResponse
     {
-        $payload = Quest::where('user_id', $user)->where('id', $quest)->where('failed_at', null)->update([
+        $payload = Task::where('user_id', $user)->where('id', $task)->where('failed_at', null)->update([
             'completed_at' => \date('Y/m/d H:i:s')
         ]);
 
@@ -96,9 +94,9 @@ class QuestController extends Controller
         return \response()->json([], 201);
     }
 
-    public function failed(int $user, int $quest): JsonResponse
+    public function failed(int $user, int $task): JsonResponse
     {
-        $payload = Quest::where('id', $quest)->where('user_id', $user)->where('completed_at', null)->update([
+        $payload = Task::where('id', $task)->where('user_id', $user)->where('completed_at', null)->update([
             'failed_at' => \date('Y/m/d H:i:s')
         ]);
 

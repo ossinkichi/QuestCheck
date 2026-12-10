@@ -2,7 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
-use App\Http\Controllers\QuestController;
+use App\Http\Controllers\TaskController;
 
 // User routes
 Route::post('/user/login', [UserController::class, 'login']);
@@ -11,9 +11,9 @@ Route::put('/user/update', [UserController::class, 'update']);
 Route::get('/user/show/{id}', [UserController::class, 'show']);
 
 // Quest routes
-Route::get('/quest/{id}', [QuestController::class, 'index']);
-Route::post('/quest/create', [QuestController::class, 'create']);
-Route::put('/quest/update', [QuestController::class, 'update']);
-Route::get('/quest/show/{user}/{quest}', [QuestController::class, 'show']);
-Route::patch('/quest/check/{user}/{quest}', [QuestController::class, 'check']);
-Route::patch('/quest/failed/{user}/{quest}', [QuestController::class, 'fail']);
+Route::get('/quest/{user}', [TaskController::class, 'index']);
+Route::post('/quest/create', [TaskController::class, 'create']);
+Route::put('/quest/update', [TaskController::class, 'update']);
+Route::get('/quest/show/{user}/{quest}', [TaskController::class, 'show']);
+Route::patch('/quest/check/{user}/{quest}', [TaskController::class, 'check']);
+Route::patch('/quest/failed/{user}/{quest}', [TaskController::class, 'fail']);
