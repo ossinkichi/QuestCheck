@@ -6,12 +6,15 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\user\UserRegisterRequest;
 use App\Http\Resources\UserResource;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 
 class UserController extends Controller
 {
+    use RefreshDatabase;
 
     public function login(Request $req)
     {
@@ -39,36 +42,25 @@ class UserController extends Controller
         ], 200);
     }
 
-    public function register(Request $req)
+    public function register(UserRegisterRequest $req)
     {
-        $form = Validator::make($req->all(), [
-            'name' => 'required|min:3|string',
-            'email' => 'required|email|unique:users,email',
-            'password' => 'required|min:8|string',
-            'passwordConfirmation' => 'required|min:8|string'
-        ]);
+        try {
+            $form = $req->toDto();
 
-        if ($form->fails()) {
-            return \response()->json($form->errors(), 422);
+            User::create([
+                'name' => $form->name,
+                'nick' => $form->nick,
+                'email' => $form->email,
+                'password' => Hash::make($form->password)
+            ]);
+
+            return \response()->json([], 201);
+        } catch (\Throwable $th) {
+            return \response()->json([
+                'message' => 'Erro ao cadastrar usuário: ' . $th->getMessage(),
+                'file' => $th->getFile()
+            ]);
         }
-
-        $user = User::create([
-            'name' => $req->name,
-            'email' => $req->email,
-            'password' => Hash::make($req->password)
-        ]);
-
-        if (!$user) {
-            return \response()->json(['message' => 'Erro ao criar usuário'], 500);
-        }
-
-        return \response()->json([
-            "data" => [
-                "id" => $user->id,
-                "name" => $user->name,
-            ],
-            "message" =>  "Usuario criado com sucesso."
-        ], 201);
     }
 
     public function update(Request $req)

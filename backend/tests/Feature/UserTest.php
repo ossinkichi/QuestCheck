@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
 class UserTest extends TestCase
@@ -14,6 +13,7 @@ class UserTest extends TestCase
     {
         $response = $this->postJson('api/user/register', [
             'name' => 'Jhon Doe',
+            'nick' => '',
             'email' => 'example@gmail.com',
             'password' => 'passwordHash',
             'password_confirmation' => 'passwordHash'
@@ -21,24 +21,16 @@ class UserTest extends TestCase
             'Content-Type' => 'application/json'
         ]);
 
-        $response->assertStatus(201)->assertJson([]);
+        $response->assertJson([])->assertStatus(201);
     }
 
 
     public function test_login(): void
     {
-        $this->postJson('api/user/register', [
-            'name' => 'Jhon Doe',
-            'email' => 'example@gmail.com',
-            'password' => 'passwordHash',
-            'password_confirmation' => 'passwordHash'
-        ], [
-            'Content-Type' => 'application/json'
-        ]);
 
         $response = $this->postJson('api/user/login', [
-            'email' => 'example@gmail.com',
-            'password' =>  'passwordHash'
+            'email' => 'example@email.com',
+            'password' =>  '123456'
         ], [
             'Content-Type' => 'application/json'
         ]);
