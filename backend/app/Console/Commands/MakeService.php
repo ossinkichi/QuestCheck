@@ -3,23 +3,12 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
-use illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
 class MakeService extends Command
 {
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
     protected $signature = 'make:service {name}';
-
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
     protected $description = 'Create a new service class';
 
     /**
@@ -29,17 +18,20 @@ class MakeService extends Command
     {
 
         $name = Str::studly($this->argument('name'));
+        $directory = app_path('Services/');
 
-        $directory = app_path('Services');
-        if (!File::exists($directory)) {
-            File::makeDirectory($directory, 0755, true);
+        if ($name === '') {
+            $this->error("Nome ou caminho inválido.");
+            return Command::FAILURE;
         }
 
-        $path = $directory . '/' . $name . '.php';
+        File::ensureDirectoryExists($directory);
+
+        $path = "{$directory}/{$name}.php";
 
         if (File::exists($path)) {
             $this->error("O service {$name} já existe.");
-            return 1;
+            return Command::FAILURE;
         }
 
         $content = <<<PHP
@@ -55,6 +47,6 @@ class MakeService extends Command
 
         File::put($path, $content);
         $this->info("Service {$name} criado com sucesso!");
-        return 0;
+        return Command::SUCCESS;
     }
 }

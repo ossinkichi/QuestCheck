@@ -6,30 +6,24 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\user\LoginRequest;
 use App\Http\Requests\user\UserRegisterRequest;
 use App\Http\Resources\UserResource;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use App\Services\UserSevice;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 
 class UserController extends Controller
 {
-    use RefreshDatabase;
 
-    public function login(Request $req)
+    public function login(LoginRequest $req)
     {
-        $form = Validator::make($req->all(), [
-            'email' => 'required|email|string',
-            'password' => 'required|min:8'
-        ]);
+        $form = $req->toDTO();
 
-        if ($form->fails()) {
-            return \response()->json($form->errors(), 422);
-        }
+        $user = User::where('email', $form->email)->first();
 
-        $user = User::where('email', $req->email)->first();
-
-        if (!$user || !Hash::check($req->password, $user->password)) {
+        if (!$user || !Hash::check($form->password, $user->password)) {
             return \response()->json(['message' => 'Email ou senha inválidos'], 401);
         }
 
@@ -42,17 +36,10 @@ class UserController extends Controller
         ], 200);
     }
 
-    public function register(UserRegisterRequest $req)
+    public function register(UserRegisterRequest $req, UserSevice $service): JsonResponse
     {
         try {
-            $form = $req->toDto();
-
-            User::create([
-                'name' => $form->name,
-                'nick' => $form->nick,
-                'email' => $form->email,
-                'password' => Hash::make($form->password)
-            ]);
+            $service->create($req->toDto());
 
             return \response()->json([], 201);
         } catch (\Throwable $th) {
