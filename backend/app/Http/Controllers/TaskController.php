@@ -9,7 +9,7 @@ use App\Http\Resources\QuestResource;
 use App\Models\Task;
 use Illuminate\Support\Facades\Validator;
 
-class taskController extends Controller
+class TaskController extends Controller
 {
 
     public function index(int $id): JsonResponse

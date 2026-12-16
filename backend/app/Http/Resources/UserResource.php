@@ -19,13 +19,9 @@ class UserResource extends JsonResource
             [
                 'id' => $this->id,
                 'name' => $this->name,
+                'nick' => $this->nick,
                 'email' => $this->email,
-                'rank' => $this->rank,
                 'avatar' => $this->avatar,
-                'email_verified_at' => $this->email_verified_at,
-                'remember_token' => $this->remember_token,
-                'updated_at' => $this->updated_at->format('d/m/Y'),
-                'created_at' => $this->created_at->format('d/m/Y'),
             ];
     }
 }

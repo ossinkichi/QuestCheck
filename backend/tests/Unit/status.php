@@ -1,10 +1,10 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\Unit;
 
 use Tests\TestCase;
 
-class status extends TestCase
+class StatusTest extends TestCase
 {
     /**
      * A basic feature test example.

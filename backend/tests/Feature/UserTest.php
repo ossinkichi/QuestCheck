@@ -23,11 +23,23 @@ class UserTest extends TestCase
             'Content-Type' => 'application/json'
         ]);
 
-        $response->assertJson([])->assertStatus(201);
+        $response->assertStatus(201)->assertJsonStructure([
+            'user' => [
+                'id',
+                'name',
+                'nick',
+                'email',
+                'avatar'
+            ],
+            'token'
+        ]);
+
+        $this->assertTrue(Str::isUuid($response->json('user.id')));
+        $this->assertNotEmpty($response->json('token'));
     }
 
 
-    public function test_login(): void
+    public function test_authLogin(): void
     {
         $user = User::factory()->create([
             'name' => 'Jhon Doe',
@@ -44,13 +56,17 @@ class UserTest extends TestCase
         ]);
 
         $response->assertOk()->assertJsonStructure(['message', 'data' => [
-            'id',
-            'name',
-            'nick',
-            'email'
-        ]])->assertJsonPath('data.id', $user->id);
+            'user' => [
+                'id',
+                'name',
+                'nick',
+                'email',
+                'avatar'
+            ],
+            'token'
+        ]])->assertJsonPath('data.user.id', $user->id);
 
-        $this->assertTrue(Str::isUuid($response->json('data.id')));
+        $this->assertTrue(Str::isUuid($response->json('data.user.id')));
     }
 
     public function test_show(): void
