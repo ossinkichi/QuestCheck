@@ -4,6 +4,7 @@ namespace App\Http\Requests\user;
 
 use App\DTOs\User\LoginUserDTO;
 use Illuminate\Foundation\Http\FormRequest;
+use Override;
 
 class LoginRequest extends FormRequest
 {
@@ -26,6 +27,12 @@ class LoginRequest extends FormRequest
             'email' => 'email|exists:users,email',
             'password' => 'string|min:8'
         ];
+    }
+
+    #[Override]
+    public function messages()
+    {
+        return parent::messages();
     }
 
     public function toDTO()

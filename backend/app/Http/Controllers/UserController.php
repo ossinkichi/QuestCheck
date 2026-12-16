@@ -32,6 +32,8 @@ class UserController extends Controller
             'data' => [
                 'id' => $user->id,
                 'name' => $user->name,
+                'nick' => $user->nick,
+                'email' => $user->email,
             ]
         ], 200);
     }

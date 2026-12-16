@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class UserTest extends TestCase
@@ -27,18 +29,28 @@ class UserTest extends TestCase
 
     public function test_login(): void
     {
+        $user = User::factory()->create([
+            'name' => 'Jhon Doe',
+            'nick' => '',
+            'email' => 'example@gmail.com',
+            'password' => 'passwordHash',
+        ]);
 
         $response = $this->postJson('api/user/login', [
-            'email' => 'example@email.com',
-            'password' =>  '123456'
+            'email' => 'example@gmail.com',
+            'password' =>  'passwordHash'
         ], [
             'Content-Type' => 'application/json'
         ]);
 
-        $response->assertStatus(200)->assertJson(['message' => 'Logado com sucesso!', 'data' => [
-            'id' => 1,
-            'name' => 'Jhon Doe',
-        ]]);
+        $response->assertOk()->assertJsonStructure(['message', 'data' => [
+            'id',
+            'name',
+            'nick',
+            'email'
+        ]])->assertJsonPath('data.id', $user->id);
+
+        $this->assertTrue(Str::isUuid($response->json('data.id')));
     }
 
     public function test_show(): void
