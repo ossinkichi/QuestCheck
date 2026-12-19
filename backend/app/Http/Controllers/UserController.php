@@ -83,7 +83,7 @@ class UserController extends Controller
 
             return \response()->json([
                 'message' => 'Usúario encontrado!',
-                'data' => new UserResource($user),
+                'user' => new UserResource($user),
             ], 200);
         } catch (Throwable $th) {
             return \response()->json([

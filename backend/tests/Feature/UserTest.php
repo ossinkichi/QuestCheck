@@ -80,8 +80,7 @@ class UserTest extends TestCase
         $response->assertOk()->assertJsonStructure(
             [
                 'message',
-                'data' => [
-
+                'user' => [
                     "id",
                     "name",
                     "nick",
@@ -91,28 +90,22 @@ class UserTest extends TestCase
                 ]
             ]
         );
+
+        $this->assertTrue(Str::isUuid($response->json('user.id')));
     }
 
     public function test_update(): void
     {
-        $this->postJson('api/user/register', [
-            'name' => 'Jhon Doe',
-            'email' => 'example@gmail.com',
-            'password' => 'passwordHash',
-            'password_confirmation' => 'passwordHash'
-        ], [
-            'Content-Type' => 'application/json'
-        ]);
+        $user = User::factory()->create();
 
         $response = $this->putJson('/api/user/update', [
-            'id' => 1,
+            'id' => $user->id,
             'name' => 'Jhon Doe',
             'email' => 'example@gmail.com',
-            'password' => 'passwordHash'
         ], [
             'Content-Type' => 'application/json'
         ]);
 
-        $response->assertStatus(201)->assertJson([]);
+        $response->assertStatus(201)->assertJsonStructure();
     }
 }
