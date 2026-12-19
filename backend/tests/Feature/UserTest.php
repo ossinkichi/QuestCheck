@@ -15,7 +15,7 @@ class UserTest extends TestCase
     {
         $response = $this->postJson('api/user/register', [
             'name' => 'Jhon Doe',
-            'nick' => '',
+            'nick' => fake()->name('male'),
             'email' => 'example@gmail.com',
             'password' => 'passwordHash',
             'password_confirmation' => 'passwordHash'
@@ -60,6 +60,7 @@ class UserTest extends TestCase
                 'id',
                 'name',
                 'nick',
+                'email_verified_at',
                 'email',
                 'avatar'
             ],
@@ -69,33 +70,24 @@ class UserTest extends TestCase
         $this->assertTrue(Str::isUuid($response->json('data.user.id')));
     }
 
-    public function test_show(): void
+    public function test_Usershow(): void
     {
-        $this->postJson('api/user/register', [
-            'name' => 'Kristopher Tillman',
-            'email' => 'Justice18@yahoo.com',
-            'password' => 'passwordHash',
-            'password_confirmation' => 'passwordHash'
-        ], [
-            'Content-Type' => 'application/json'
-        ]);
+        $user = User::factory()->create();
+        $uuid = $user->id;
 
-        $response = $this->get('/api/user/show/1');
+        $response = $this->get("/api/user/show/{$uuid}");
 
-        $response->assertStatus(200)->assertJson(
+        $response->assertOk()->assertJsonStructure(
             [
-                'message' => 'Usúario encontrado!',
+                'message',
                 'data' => [
-                    "id" => 1,
-                    "name" => "Kristopher Tillman",
-                    "email" => "Justice18@yahoo.com",
-                    "rank" => "iron",
-                    "points" => 0,
-                    "avatar" => "default.png",
-                    "email_verified_at" => null,
-                    "remember_token" => null,
-                    "updated_at" => "26/05/2025",
-                    "created_at" => "26/05/2025",
+
+                    "id",
+                    "name",
+                    "nick",
+                    "email",
+                    "avatar",
+                    "email_verified_at",
                 ]
             ]
         );

@@ -12,6 +12,7 @@ use App\Http\Resources\UserResource;
 use App\Services\UserSevice;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Validator;
+use Throwable;
 
 class UserController extends Controller
 {
@@ -75,13 +76,20 @@ class UserController extends Controller
         return \response()->json([], 201);
     }
 
-    public function show(int $id)
+    public function show(string $id, UserSevice $service)
     {
-        $user = User::findOrFail($id);
+        try {
+            $user = $service->show($id);
 
-        return \response()->json([
-            'message' => 'Usúario encontrado!',
-            'data' => new UserResource($user),
-        ], 200);
+            return \response()->json([
+                'message' => 'Usúario encontrado!',
+                'data' => new UserResource($user),
+            ], 200);
+        } catch (Throwable $th) {
+            return \response()->json([
+                'message' => "Erro ao buscar usuário: {$th->getMessage()}",
+                'file' => $th->getFile()
+            ]);
+        }
     }
 }

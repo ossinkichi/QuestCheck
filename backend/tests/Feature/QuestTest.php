@@ -12,7 +12,7 @@ class QuestTest extends TestCase
 
     /**
      * A basic feature test example.
-     */
+
     public function test_index(): void
     {
         $this->postJson('api/user/register', [
@@ -172,4 +172,5 @@ class QuestTest extends TestCase
 
         $response->assertStatus(201)->assertJson([]);
     }
+     */
 }

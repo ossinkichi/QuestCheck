@@ -47,4 +47,9 @@ class UserSevice
             'token' => $token,
         ];
     }
+
+    public function show(string $idUser)
+    {
+        return User::firstOrFail($idUser);
+    }
 }

@@ -24,7 +24,7 @@ class UserRegisterRequest extends FormRequest
     {
         return [
             'name' => 'required|min:3|string',
-            'nick' => 'string|min:3|nullable',
+            'nick' => 'sometimes|string|min:3',
             'email' => 'required|email|unique:users,email',
             'password' => 'required|min:8|string|confirmed',
             'password_confirmation' => 'required|min:8|string'
