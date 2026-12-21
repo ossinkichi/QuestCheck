@@ -94,18 +94,57 @@ class UserTest extends TestCase
         $this->assertTrue(Str::isUuid($response->json('user.id')));
     }
 
-    public function test_update(): void
+    public function test_updateDataBasic(): void
     {
         $user = User::factory()->create();
 
-        $response = $this->putJson('/api/user/update', [
+        $response = $this->putJson('/api/user/update/basic', [
             'id' => $user->id,
             'name' => 'Jhon Doe',
             'email' => 'example@gmail.com',
+            'password' => 'passwordHash'
         ], [
             'Content-Type' => 'application/json'
         ]);
 
-        $response->assertStatus(201)->assertJsonStructure();
+        $response->assertStatus(201)->assertJsonStructure([
+            'message',
+            'user' => [
+                "id",
+                "name",
+                "nick",
+                "email",
+                "avatar",
+            ]
+        ]);
+    }
+
+    public function test_updatePassword(): void
+    {
+        $user = User::factory()->create();
+
+        $payload = $this->putJson('api/user/update/password', [
+            'id' => $user->id,
+            'current_password' => 'passwordHash',
+            'newPassword' => 'passwordHash1',
+            'newPassword_confirmation' => 'passwordHash1',
+        ], [
+            'Content-Type' => 'application/json'
+        ]);
+
+        $payload->assertStatus(201)->assertJsonStructure([]);
+    }
+
+    public function test_updateNick()
+    {
+        $user = User::factory()->create();
+
+        $payload = $this->postJson('api/user/update/nick', [
+            'id' => $user->id,
+            'nick' => \fake()->userName,
+            'password' => 'passwordHash'
+        ]);
+
+        $payload->assertStatus(201)->assertJson([]);
     }
 }

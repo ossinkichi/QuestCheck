@@ -8,6 +8,7 @@ class UpdateBasicDataUserDto
         public string $id,
         public string $name,
         public null|string $nick,
-        public string $email
+        public string $email,
+        public string $password
     ) {}
 }

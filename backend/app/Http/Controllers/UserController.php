@@ -2,22 +2,21 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\user\LoginRequest;
-use App\Http\Requests\user\UserRegisterRequest;
+use App\Http\Requests\User\LoginRequest;
+use App\Http\Requests\User\UpdateBasicDataUserRequest;
+use App\Http\Requests\User\UpdateNickRequest;
+use App\Http\Requests\User\UserRegisterRequest;
 use App\Http\Resources\UserResource;
-use App\Services\UserSevice;
+use App\Http\Requests\User\UpdatePasswordRequest;
+use App\Services\UserService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\Validator;
 use Throwable;
 
 class UserController extends Controller
 {
 
-    public function login(LoginRequest $req, UserSevice $service)
+    public function login(LoginRequest $req, UserService $service): JsonResponse
     {
         $user = $service->auth($req->toDTO());
 
@@ -30,7 +29,7 @@ class UserController extends Controller
         ], 200);
     }
 
-    public function register(UserRegisterRequest $req, UserSevice $service): JsonResponse
+    public function register(UserRegisterRequest $req, UserService $service): JsonResponse
     {
         try {
             $data = $service->create($req->toDto());
@@ -47,36 +46,46 @@ class UserController extends Controller
         }
     }
 
-    public function update(Request $req)
+    public function updateDataBasic(UpdateBasicDataUserRequest $req, UserService $service): JsonResponse
     {
-        $form = Validator::make($req->all(), [
-            'id' => 'integer|required|exists:users,id',
-            'name' => 'string|required|min:3',
-            'email' => [
-                'required',
-                'string',
-                'email',
-                Rule::unique('users', 'email')->ignore($req->id),
-            ]
-        ]);
+        try {
+            $payload = $service->updateBasicInfo($req->toDTO());
 
-        if ($form->fails()) {
-            return \response()->json($form->errors(), 422);
+            if (!$payload) {
+                return \response()->json(['message' => 'Usuário não encontrado.'], 404);
+            }
+            return \response()->json(['message' => 'Dados atualizados com sucesso', 'user' => new UserResource($payload)], 201);
+        } catch (Throwable $th) {
+            \error_log("Erro ao atualizar dados: {$th->getMessage()}, no arquivo: {$th->getFile()}");
+
+            return \response()->json([
+                'message' => 'Erro ao atualizar os dados.',
+            ], 500);
         }
-
-        $user = User::where('id', $req->id)->update([
-            'name' => $req->name,
-            'email' => $req->email
-        ]);
-
-        if (!$user) {
-            return \response()->json(['message' => 'Erro ao atualizar os dados do usuário'], 500);
-        }
-
-        return \response()->json([], 201);
     }
 
-    public function show(string $id, UserSevice $service)
+    public function updatePassword(UpdatePasswordRequest $req, UserService $service): JsonResponse
+    {
+        try {
+            $payload = $service->passwordAlter($req->toDTO());
+
+            if (!$payload) {
+                \response(['message' => 'Usúario não encontrado.'], 404);
+            }
+
+            return \response()->json([], 201);
+        } catch (Throwable $th) {
+            error_log("Não foi possivel atualizar o dado: {$th->getMessage()}. /n Erro no arquivo: {$th->getFile()}");
+
+            return \response()->json([
+                'message' => 'Erro ao atualizar os dados.',
+            ], 500);
+        }
+    }
+
+    public function updateNick(UpdateNickRequest $req, UserService $service) {}
+
+    public function show(string $id, UserService $service)
     {
         try {
             $user = $service->show($id);
@@ -86,6 +95,9 @@ class UserController extends Controller
                 'user' => new UserResource($user),
             ], 200);
         } catch (Throwable $th) {
+            error_log(
+                "Erro ao buscar usuário: {$th->getMessage()}, /n No arquivo {$th->getFile()}"
+            );
             return \response()->json([
                 'message' => "Erro ao buscar usuário: {$th->getMessage()}",
                 'file' => $th->getFile()

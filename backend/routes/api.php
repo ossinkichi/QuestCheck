@@ -9,8 +9,10 @@ Route::get('/status');
 // User routes
 Route::post('/user/login', [UserController::class, 'login']);
 Route::post('/user/register', [UserController::class, 'register']);
-Route::put('/user/update', [UserController::class, 'update']);
 Route::get('/user/show/{id}', [UserController::class, 'show']);
+Route::put('/user/update/basic', [UserController::class, 'updateDataBasic']);
+Route::put('/user/update/password', [UserController::class, 'updatePassword']);
+Route::put('/user/update/nick', [UserController::class, 'updateNick']);
 
 // Quest routes
 Route::get('/quest/{user}', [TaskController::class, 'index']);

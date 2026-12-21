@@ -1,8 +1,10 @@
 <?php
 
-namespace App\Http\Requests\user;
+namespace App\Http\Requests\User;
 
+use App\DTOs\User\UpdateBasicDataUserDto;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Override;
 
 class UpdateBasicDataUserRequest extends FormRequest
@@ -24,9 +26,11 @@ class UpdateBasicDataUserRequest extends FormRequest
     {
         return [
             'id' => 'required|exists:users,id',
-            'name' => 'string|min:3',
+            'name' => 'required|string|min:3',
             'nick' => 'string|min:3|sometimes',
-            'email' => 'email|unique:users,email|string'
+            'email' => 'required|email',
+            Rule::unique('users', 'email')->ignore($this->input('id')),
+            'password' => 'required|string|min:8'
         ];
     }
 
@@ -38,9 +42,12 @@ class UpdateBasicDataUserRequest extends FormRequest
 
     public function toDTO()
     {
-        $this->input('id');
-        $this->input('name');
-        $this->input('nick');
-        $this->input('email');
+        return new UpdateBasicDataUserDto(
+            $this->input('id'),
+            $this->input('name'),
+            $this->input('nick'),
+            $this->input('email'),
+            $this->input('password'),
+        );
     }
 }
