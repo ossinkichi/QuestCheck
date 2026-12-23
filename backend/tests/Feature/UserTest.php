@@ -139,7 +139,7 @@ class UserTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $payload = $this->postJson('api/user/update/nick', [
+        $payload = $this->putJson('api/user/update/nick', [
             'id' => $user->id,
             'nick' => \fake()->userName,
             'password' => 'passwordHash'

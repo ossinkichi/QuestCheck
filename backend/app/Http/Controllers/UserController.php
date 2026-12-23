@@ -83,7 +83,21 @@ class UserController extends Controller
         }
     }
 
-    public function updateNick(UpdateNickRequest $req, UserService $service) {}
+    public function updateNick(UpdateNickRequest $req, UserService $service): JsonResponse
+    {
+        try {
+            $payload = $service->updateNick($req->toDto());
+
+            if (!$payload) {
+                return \response()->json(['message' => 'Não foi possivel efetuar a alteração.'], 500);
+            }
+
+            return \response()->json([], 201);
+        } catch (Throwable $th) {
+            \error_log("Houve um erro: {$th->getMessage()}, \n no arquivo: {$th->getFile()}");
+            return \response()->json(['message' => 'Não foi possivel efetuar a alteração.'], 500);
+        }
+    }
 
     public function show(string $id, UserService $service)
     {

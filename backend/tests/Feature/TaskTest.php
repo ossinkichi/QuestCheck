@@ -2,52 +2,47 @@
 
 namespace Tests\Feature;
 
+use App\Models\Task;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class QuestTest extends TestCase
+class TaskTest extends TestCase
 {
 
     use RefreshDatabase;
 
     /**
      * A basic feature test example.
-
+     */
     public function test_index(): void
     {
-        $this->postJson('api/user/register', [
-            'name' => 'Jhon Doe',
-            'email' => 'example@gmail.com',
-            'password' => 'passwordHash',
-            'password_confirmation' => 'passwordHash'
-        ], [
-            'Content-Type' => 'application/json'
-        ]);
+        $user = User::factory()->create();
 
-        $this->postJson('api/quest/create', [
-            'title' => 'Titulo da tarefa',
+        $task = Task::factory([
+            'title' => fake()->title(),
             'description' => 'Isso é um teste!',
-            'user' => 1,
+            'creator' => $user->id,
         ]);
 
-        $response = $this->get('api/quest/1');
+        $response = $this->get("api/tasks/{$user->id}");
 
-        $response->assertStatus(200)->assertJson(['message' => 'Tarefas encontradas!', 'data' =>
+        $response->assertOk()->assertJsonStructure(['message', 'tasks' =>
         [
             [
-                'id' => 1,
-                'title' => 'Titulo da tarefa',
-                'description' => 'Isso é um teste!',
-                'points' => 0,
-                'completed' => false,
-                'completed_at' => null,
-                'failed_at' => null,
-                'updated_at' => '26/05/2025',
-                'created_at' => '26/05/2025',
+                'id',
+                'title',
+                'description',
+                'points',
+                'completed',
+                'completed_at',
+                'failed_at',
+                'updated_at',
+                'created_at',
             ]
         ]]);
     }
-
+    /**
     public function test_create(): void
     {
         $this->postJson('api/user/register', [

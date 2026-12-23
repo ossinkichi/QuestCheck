@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('tasks', function (Blueprint $table) {
-            $table->uuid()->primary();
+            $table->uuid('id')->primary();
             $table->foreignUuid('creator')->constrained('users', 'id')->onDelete('cascade');
             $table->string('title')->required();
             $table->text('description')->nullable();

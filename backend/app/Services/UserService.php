@@ -5,7 +5,8 @@ namespace App\Services;
 use App\DTOs\User\LoginUserDTO;
 use App\DTOs\User\RegisterUserDto;
 use App\DTOs\User\UpdateBasicDataUserDto;
-use App\DTOs\User\UpdatePasswordDTO as UserUpdatePasswordDTO;
+use App\DTOs\User\UpdateNickDTO;
+use App\DTOs\User\UpdatePasswordDTO;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -32,11 +33,11 @@ class UserService
         });
     }
 
-    public function auth(LoginUserDTO $credentials): array
+    public function auth(LoginUserDTO $dto): array
     {
-        $user = User::where('email', $credentials->email)->first();
+        $user = User::where('email', $dto->email)->first();
 
-        if (!$user || !Hash::check($credentials->password, $user->password)) {
+        if (!$user || !Hash::check($dto->password, $user->password)) {
             throw ValidationException::withMessages([
                 'message' => 'Credenciais inválidas'
             ]);
@@ -75,7 +76,7 @@ class UserService
         return $user;
     }
 
-    public function passwordAlter(UserUpdatePasswordDTO $dto)
+    public function passwordAlter(UpdatePasswordDTO $dto)
     {
         $user = User::find($dto->id);
 
@@ -98,5 +99,20 @@ class UserService
         return $user;
     }
 
-    public function updateNick() {}
+    public function updateNick(UpdateNickDTO $dto)
+    {
+        $user = User::find($dto->id);
+
+        if (!$user || !Hash::check($dto->password, $user->password)) {
+            throw ValidationException::withMessages([
+                'message' => 'Não foi possivel alterar o nick.'
+            ]);
+        }
+
+        $user->update([
+            'nick' => $dto->nick
+        ]);
+
+        return $user;
+    }
 }
