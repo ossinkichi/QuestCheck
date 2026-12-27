@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\task;
 
+use App\Models\Task;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -17,10 +18,21 @@ class GetTaskTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $response = $this->get('api/task/all/' . $user->id);
+        $response = $this->get('api/tasks' . $user->id);
 
         $response->assertOk()->assertJsonStructure([
             'tasks' => []
         ]);
+    }
+
+    public function test_get_one_task()
+    {
+        $user = User::factory()->create();
+
+        $tasks = Task::factory()->create([
+            'creator' => $user->id
+        ]);
+
+        $response = $this->get('api/task/' . $tasks->id);
     }
 }
