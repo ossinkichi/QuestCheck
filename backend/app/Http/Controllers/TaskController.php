@@ -5,52 +5,45 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\task\CreateRequest;
 use App\Http\Resources\QuestResource;
 use App\Models\Task;
+use App\Services\TaskService;
 use Illuminate\Support\Facades\Validator;
+use Throwable;
 
 class TaskController extends Controller
 {
 
-    public function index(int $id): JsonResponse
+    public function index(int $user, TaskService $service): JsonResponse
     {
-        $task = Task::where('user_id', $id)->get();
+        try {
+            $task = $service->getAll($user);
 
-        return $task->whenEmpty(function () {
-            return \response()->json(['message' => 'Nenhuma tarefa encontrada!'], 404);
-        }, function ($task) {
-            return \response()->json([
-                'message' => 'Tarefas encontradas!',
-                'data' => \array_map(fn($task) => new QuestResource($task), $task->all())
-            ], 200);
-        });
+            return $task->whenEmpty(function () {
+                return \response()->json(['message' => 'Nenhuma tarefa encontrada!'], 404);
+            }, function ($task) {
+                return \response()->json([
+                    'message' => 'Tarefas encontradas!',
+                    'data' => \array_map(fn($task) => new QuestResource($task), $task->all())
+                ], 200);
+            });
+        } catch (Throwable $th) {
+            \error_log("Não foi possivel buscar as tarefas, erro: {$th->getMessage()}, no arquivo: {$th->getFile()}.");
+            return \response()->json(['message' => 'Não foi possivel buscar as tarefas.'], 500);
+        }
     }
 
-    public function create(Request $req): JsonResponse
+    public function create(CreateRequest $req, TaskService $service): JsonResponse
     {
-        $form = Validator::make($req->all(), [
-            'creator' => 'required|exists:users,id',
-            'title' => 'string|required|min:5',
-            'description' => 'string|optional',
-            'repeat' => 'boolean|optional',
-            'period' => 'string|optional'
-        ]);
+        try {
+            $service->create($req->toDTO());
 
-        if ($form->fails()) {
-            return \response()->json($form->errors(), 422);
+            return \response()->json([''], 201);
+        } catch (Throwable $th) {
+            \error_log("Não foi possivel criar a tarefa, erro: {$th->getMessage()}, no arquivo {$th->getFile()}");
+            return \response()->json(['message' => 'Não foi possivel criar a tarefa.'], 500);
         }
-
-        $task = Task::create([
-            'creator' => $req->user,
-            'title' => $req->title,
-            'description' => $req->description,
-        ]);
-
-        if (!$task) {
-            return \response()->json(['message' => 'Não foi possivel criar a tarefa'], 422);
-        }
-
-        return \response()->json([], 201);
     }
 
     public function update(Request $req): JsonResponse

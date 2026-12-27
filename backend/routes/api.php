@@ -15,9 +15,9 @@ Route::put('/user/update/password', [UserController::class, 'updatePassword']);
 Route::put('/user/update/nick', [UserController::class, 'updateNick']);
 
 // Quest routes
-Route::get('/quest/{user}', [TaskController::class, 'index']);
-Route::post('/quest/create', [TaskController::class, 'create']);
-Route::put('/quest/update', [TaskController::class, 'update']);
-Route::get('/quest/show/{user}/{quest}', [TaskController::class, 'show']);
-Route::patch('/quest/check/{user}/{quest}', [TaskController::class, 'check']);
-Route::patch('/quest/failed/{user}/{quest}', [TaskController::class, 'fail']);
+Route::get('/task/{user}', [TaskController::class, 'index']);
+Route::post('/task/create', [TaskController::class, 'create']);
+Route::put('/task/update', [TaskController::class, 'update']);
+Route::get('/task/show/{user}/{task}', [TaskController::class, 'show']);
+Route::patch('/task/check/{user}/{task}', [TaskController::class, 'check']);
+Route::patch('/task/failed/{user}/{task}', [TaskController::class, 'fail']);
