@@ -11,9 +11,7 @@ class GetTaskTest extends TestCase
 {
 
     use RefreshDatabase;
-    /**
-     * A basic feature test example.
-     */
+
     public function test_get_all_task_return_empty(): void
     {
         $user = User::factory()->create();
@@ -25,14 +23,34 @@ class GetTaskTest extends TestCase
         ]);
     }
 
-    public function test_get_one_task()
+    public function test_get_all_task_success() {}
+
+    public function test_get_one_task_success()
     {
         $user = User::factory()->create();
 
-        $tasks = Task::factory()->create([
+        $tasks = Task::factory(3)->create([
             'creator' => $user->id
         ]);
 
         $response = $this->get('api/task/' . $tasks->id);
+
+        $response->assertOk()->assertJsonStructure([
+            'id',
+            'title',
+            'descriptio',
+            'repeat',
+            'period',
+            'created_at'
+        ]);
+    }
+
+    public function test_get_one_task_failed()
+    {
+        $user = User::factory()->create();
+
+        $response = $this->get('api/task/10kk3ii2978');
+
+        $response->assertStatus(404);
     }
 }
