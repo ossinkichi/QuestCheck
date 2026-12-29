@@ -19,11 +19,21 @@ class GetTaskTest extends TestCase
         $response = $this->get('api/tasks' . $user->id);
 
         $response->assertOk()->assertJsonStructure([
-            'tasks' => []
+            'message'
         ]);
     }
 
-    public function test_get_all_task_success() {}
+    public function test_get_all_task_success()
+    {
+        $user = User::factory()->create();
+        Task::factory(3)->create(['creator' => $user->id]);
+
+        $response = $this->get('api/tasks' . $user->id);
+        $response->dump();
+        $response->assertOk()->assertJsonStructure([
+            'tasks'
+        ]);
+    }
 
     public function test_get_one_task_success()
     {

@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\task\CreateRequest;
-use App\Http\Resources\QuestResource;
+use App\Http\Resources\TaskResource;
 use App\Models\Task;
 use App\Services\TaskService;
 use Illuminate\Support\Facades\Validator;
@@ -20,12 +20,11 @@ class TaskController extends Controller
         try {
             $task = $service->getAll($user);
 
-            return $task->whenEmpty(function () {
-                return \response()->json(['message' => 'Nenhuma tarefa encontrada!'], 404);
+            return $task->whenEmpty(function () use ($task) {
+                return \response()->json(['message' => 'Nenhuma tarefa encontrada!'], 200);
             }, function ($task) {
                 return \response()->json([
-                    'message' => 'Tarefas encontradas!',
-                    'data' => \array_map(fn($task) => new QuestResource($task), $task->all())
+                    'Tasks' => \array_map(fn($task) => new TaskResource($task), $task->all())
                 ], 200);
             });
         } catch (Throwable $th) {
@@ -72,7 +71,7 @@ class TaskController extends Controller
     {
         $payload = Task::where('user_id', $user)->findOrFail($task);
 
-        return \response()->json(['message' => 'Tarefa encontrada!', 'data' => new QuestResource($payload)], 200);
+        return \response()->json(['message' => 'Tarefa encontrada!', 'data' => new TaskResource($payload)], 200);
     }
 
     public function check(int $user, int $task): JsonResponse
