@@ -4,6 +4,8 @@ namespace App\Http\Requests\User;
 
 use App\DTOs\User\RegisterUserDto;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Password;
+use Override;
 
 class UserRegisterRequest extends FormRequest
 {
@@ -26,16 +28,20 @@ class UserRegisterRequest extends FormRequest
             'name' => 'required|min:3|string',
             'nick' => 'sometimes|string|min:3',
             'email' => 'required|email|unique:users,email',
-            'password' => 'required|min:8|string|confirmed',
-            'password_confirmation' => 'required|min:8|string'
+            'password' => [
+                'required',
+                'string',
+                Password::min(8)->letters()->numbers()->symbols()->mixedCase(),
+                'confirmed',
+            ],
+            'password_confirmation' => 'required|min:8|string',
         ];
     }
 
+    #[Override]
     public function messages(): array
     {
-        return [
-            'name' => ''
-        ];
+        return parent::messages();
     }
 
     public function toDto(): RegisterUserDto
